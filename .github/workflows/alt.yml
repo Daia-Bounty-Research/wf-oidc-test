@@ -6,4 +6,4 @@ permissions:
   contents: read
 jobs:
   call-trusted:
-    uses: Daia-Bounty-Research/wf-oidc-test/.github/workflows/wf.yml@main
+    uses: ./.github/workflows/wf.yml
