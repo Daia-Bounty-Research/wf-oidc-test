@@ -10,15 +10,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check OIDC claims
+        env:
+          AUD: https://github.com/login/oauth
         run: |
           echo "repo=$GITHUB_REPOSITORY ref=$GITHUB_REF event=$GITHUB_EVENT_NAME workflow=$GITHUB_WORKFLOW_REF"
           python3 - <<'PY'
           import os, urllib.request, urllib.parse, json, base64
           url=os.environ['ACTIONS_ID_TOKEN_REQUEST_URL']
           tok=os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']
-          aud=os.environ.get('APP_CLIENT_ID','')
-          if aud:
-              url += '&audience=' + urllib.parse.quote(aud)
+          url += '&audience=' + urllib.parse.quote(os.environ['AUD'])
           req=urllib.request.Request(url, headers={'Authorization':'Bearer '+tok})
           try:
               data=json.load(urllib.request.urlopen(req))
@@ -35,6 +35,8 @@ jobs:
         with:
           client-id: ${{ vars.APP_CLIENT_ID }}
       - name: Verify installation token
+        env:
+          TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
-          echo "token_present=${{ steps.app-token.outputs.token != '' }}"
-          curl -s -o /dev/null -w 'installation_repos_http=%{http_code}\n' -H "Authorization: Bearer ${{ steps.app-token.outputs.token }}" https://api.github.com/installation/repositories
+          if [ -n "$TOKEN" ]; then echo "token_present=yes"; else echo "token_present=no"; fi
+          curl -s -o /dev/null -w 'installation_repos_http=%{http_code}\n' -H "Authorization: Bearer $TOKEN" https://api.github.com/installation/repositories
