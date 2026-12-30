@@ -1,2 +1,3 @@
-# wf-oidc-test
-own workload federation tests
+# workload federation test repo
+
+push test event filter
